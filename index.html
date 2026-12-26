@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> ХУЙ
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Крутая игра не воруем ваши деньги</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
@@ -211,9 +211,15 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 12px 30px rgba(255, 167, 81, 0.45);
-      transition: transform 0.08s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      transition: transform 0.08s ease, box-shadow 0.25s ease, border-color 0.25s ease, opacity 0.2s ease;
     }
     .pet-btn:active { transform: scale(0.91); }
+    .pet-btn.frozen {
+      opacity: 0.45;
+      filter: grayscale(1);
+      cursor: not-allowed;
+      border-color: #ff4d4d;
+    }
     .pet-btn img, .fallback-emoji {
       width: 100%;
       height: 100%;
@@ -432,8 +438,13 @@
   let pendingRegData = null;
 
   let clickHistory = [];
+  let intervalHistory = [];
+  let lastClickTime = 0;
+  let freezeUntil = 0;
   let antiCheatTimeout = null;
-  const MAX_CLICKS_PER_SEC = 16;
+  const MAX_CLICKS_PER_SEC = 10;
+
+  const UPGRADE_LIMITS = [100, 50, 30, 25, 15];
 
   const MANGO_SKINS = [
     { id: 'default', name: '🥭 Обычный манго', desc: 'Классический спелый окрас', cost: 0 },
@@ -449,14 +460,21 @@
     { id: 'emerald', name: '💚 Изумрудный кот', desc: 'Яркий изумрудный арбузный кот (без баффов)', cost: 10000 }
   ];
 
-  function showAntiCheatWarning(text) {
+  function triggerAntiCheat(text, freezeMs = 3000) {
     const el = document.getElementById('antiCheatMsg');
-    if (!el) return;
-    el.textContent = text;
+    const btn = document.getElementById('clickBtn');
+    if (el) el.textContent = text;
+    if (freezeMs > 0) {
+      freezeUntil = performance.now() + freezeMs;
+      if (btn) btn.classList.add('frozen');
+    }
     clearTimeout(antiCheatTimeout);
     antiCheatTimeout = setTimeout(() => {
-      el.textContent = '';
-    }, 1500);
+      if (el) el.textContent = '';
+      if (btn && performance.now() >= freezeUntil) {
+        btn.classList.remove('frozen');
+      }
+    }, Math.max(freezeMs, 1500));
   }
 
   function getAccounts() {
@@ -533,11 +551,11 @@
           equipped: 'default'
         },
         upgrades: [
-          { id: 0, name: 'Сочный клюв', desc: '+1 к силе клика', cost: 15, type: 'click', power: 1, count: 0 },
-          { id: 1, name: 'Витаминный микс', desc: '+2 в секунду', cost: 50, type: 'auto', power: 2, count: 0 },
-          { id: 2, name: 'Арбузная каска', desc: '+5 к силе клика', cost: 200, type: 'click', power: 5, count: 0 },
-          { id: 3, name: 'Фруктовая ферма', desc: '+12 в секунду', cost: 600, type: 'auto', power: 12, count: 0 },
-          { id: 4, name: 'Тропический буст', desc: '+25 в секунду', cost: 2000, type: 'auto', power: 25, count: 0 }
+          { id: 0, name: 'Сочный клюв', desc: '+1 к силе клика', cost: 15, type: 'click', power: 1, count: 0, maxLevel: 100 },
+          { id: 1, name: 'Витаминный микс', desc: '+2 в секунду', cost: 50, type: 'auto', power: 2, count: 0, maxLevel: 50 },
+          { id: 2, name: 'Арбузная каска', desc: '+5 к силе клика', cost: 200, type: 'click', power: 5, count: 0, maxLevel: 30 },
+          { id: 3, name: 'Фруктовая ферма', desc: '+12 в секунду', cost: 600, type: 'auto', power: 12, count: 0, maxLevel: 25 },
+          { id: 4, name: 'Тропический буст', desc: '+25 в секунду', cost: 2000, type: 'auto', power: 25, count: 0, maxLevel: 15 }
         ]
       }
     };
@@ -559,6 +577,13 @@
     }
     if (!state.catSkins) {
       state.catSkins = { owned: ['default'], equipped: 'default' };
+    }
+    if (state.upgrades) {
+      state.upgrades.forEach((u, idx) => {
+        if (!u.maxLevel && UPGRADE_LIMITS[idx]) {
+          u.maxLevel = UPGRADE_LIMITS[idx];
+        }
+      });
     }
 
     document.getElementById('authScreen').style.display = 'none';
@@ -668,16 +693,18 @@
       shopList.appendChild(petCard);
     }
 
-    state.upgrades.forEach(u => {
+    state.upgrades.forEach((u, idx) => {
+      const maxLvl = u.maxLevel || UPGRADE_LIMITS[idx] || 100;
+      const isMaxed = u.count >= maxLvl;
       const card = document.createElement('div');
       card.className = 'upgrade-card';
       card.innerHTML = `
         <div class="upg-info">
-          <h3>${u.name} <span style="color:#ffe259;">(ур. ${u.count})</span></h3>
+          <h3>${u.name} <span style="color:#ffe259;">(ур. ${u.count} / ${maxLvl})</span></h3>
           <p>${u.desc}</p>
         </div>
-        <button class="buy-btn" ${state.coins < u.cost ? 'disabled' : ''} onclick="buyUpgrade(${u.id})">
-          ${u.cost} 🍊
+        <button class="buy-btn" ${(isMaxed || state.coins < u.cost) ? 'disabled' : ''} onclick="buyUpgrade(${u.id})">
+          ${isMaxed ? 'Макс. уровень' : u.cost + ' 🍊'}
         </button>
       `;
       shopList.appendChild(card);
@@ -753,15 +780,45 @@
   clickBtnEl.addEventListener('click', (e) => {
     if (!state) return;
 
-    if (!e.isTrusted || e.detail === 0) {
-      showAntiCheatWarning('🚫 Античит: клик заблокирован!');
+    const now = performance.now();
+
+    if (now < freezeUntil) {
+      const secLeft = Math.ceil((freezeUntil - now) / 1000);
+      triggerAntiCheat(`❄️ Бан кликов за автокликер (${secLeft} сек.)`, 0);
       return;
     }
 
-    const now = performance.now();
+    if (!e.isTrusted || e.detail === 0) {
+      triggerAntiCheat('🚫 Античит: клик заблокирован!', 3000);
+      return;
+    }
+
+    if (lastClickTime > 0) {
+      const diff = now - lastClickTime;
+      if (diff < 45) {
+        triggerAntiCheat('🚫 Античит: обнаружен автокликер (блок 3 сек.)!', 3000);
+        lastClickTime = now;
+        return;
+      }
+
+      intervalHistory.push(diff);
+      if (intervalHistory.length > 4) intervalHistory.shift();
+      if (intervalHistory.length === 4) {
+        const avg = intervalHistory.reduce((a, b) => a + b, 0) / 4;
+        const isRobot = intervalHistory.every(val => Math.abs(val - avg) < 4);
+        if (isRobot && avg < 250) {
+          intervalHistory = [];
+          triggerAntiCheat('🤖 Античит: обнаружен таймер автокликера (блок 3 сек.)!', 3000);
+          lastClickTime = now;
+          return;
+        }
+      }
+    }
+    lastClickTime = now;
+
     clickHistory = clickHistory.filter(t => now - t < 1000);
     if (clickHistory.length >= MAX_CLICKS_PER_SEC) {
-      showAntiCheatWarning('🚫 Античит: слишком быстро (автокликер)!');
+      triggerAntiCheat('🚫 Античит: превышен лимит 10 кликов/сек (блок 3 сек.)!', 3000);
       return;
     }
     clickHistory.push(now);
@@ -831,8 +888,12 @@
 
   function buyUpgrade(id) {
     if (!state) return;
-    const u = state.upgrades.find(item => item.id === id);
-    if (!u || state.coins < u.cost) return;
+    const idx = state.upgrades.findIndex(item => item.id === id);
+    if (idx === -1) return;
+    const u = state.upgrades[idx];
+    const maxLvl = u.maxLevel || UPGRADE_LIMITS[idx] || 100;
+    if (!u || u.count >= maxLvl || state.coins < u.cost) return;
+
     state.coins -= u.cost;
     u.count++;
     if (u.type === 'click') state.clickPower += u.power;
