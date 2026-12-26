@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> я твой рот ебал
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Крутая игра не воруем ваши деньги</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
@@ -88,6 +88,52 @@
       font-size: 0.9rem;
       margin-top: 10px;
       min-height: 20px;
+    }
+
+    /* Полноэкранная мем-страница при нажатии чита */
+    .meme-ban-screen {
+      position: fixed;
+      inset: 0;
+      background: #0b0b0f;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      gap: 20px;
+    }
+    .meme-ban-screen img {
+      max-width: 340px;
+      max-height: 340px;
+      border-radius: 20px;
+      border: 4px solid #ff4d4d;
+      box-shadow: 0 0 40px rgba(255, 77, 77, 0.6);
+      object-fit: contain;
+    }
+    .meme-ban-fallback {
+      font-size: 6rem;
+      display: none;
+    }
+    .meme-ban-text {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #ff4d4d;
+      line-height: 1.45;
+      max-width: 560px;
+      text-transform: uppercase;
+    }
+    .meme-back-btn {
+      margin-top: 10px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 14px;
+      background: #fff;
+      color: #111;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
     }
 
     .starter-grid {
@@ -375,6 +421,19 @@
 </head>
 <body>
 
+<!-- ЭКРАН ПРИ НАЖАТИИ «ЧИТ ДЛЯ БЕТА-ТЕСТЕРА» -->
+<div class="meme-ban-screen" id="memeBanScreen">
+  <img src="meme.png" alt="Мем" onerror="this.style.display='none'; document.getElementById('memeBanFallback').style.display='block';" />
+  <div class="meme-ban-fallback" id="memeBanFallback">🚨🕵️‍♂️🍊</div>
+  <div class="meme-ban-text">
+Я найду тебя и разобью ебальник
+Готовь сраку
+Мы едем бить тебя публично.
+Через час"
+  </div>
+  <button class="meme-back-btn" onclick="closeMemeScreen()">Создать новый аккаунт с нуля</button>
+</div>
+
 <div class="auth-box" id="authScreen">
   <h1>🥭 Крутая игра не воруем ваши деньги 🍉</h1>
   <div class="auth-tabs">
@@ -603,23 +662,27 @@
     document.getElementById('authScreen').style.display = 'block';
   }
 
-  // Чит для бета-тестера: удаляет текущий аккаунт полностью
+  // Чит для бета-тестера: удаляет аккаунт и показывает мем-экран
   function activateBetaTesterCheat() {
-    if (!currentUser) return;
-    const deletedNick = currentUser;
-    const accounts = getAccounts();
-    delete accounts[deletedNick];
-    saveAccounts(accounts);
-
+    if (currentUser) {
+      const accounts = getAccounts();
+      delete accounts[currentUser];
+      saveAccounts(accounts);
+    }
     currentUser = null;
     state = null;
     localStorage.removeItem('fruitClickerLastUser');
 
+    document.getElementById('gameScreen').style.display = 'none';
+    document.getElementById('memeBanScreen').style.display = 'flex';
+  }
+
+  function closeMemeScreen() {
+    document.getElementById('memeBanScreen').style.display = 'none';
     document.getElementById('authNick').value = '';
     document.getElementById('authPass').value = '';
-    document.getElementById('gameScreen').style.display = 'none';
+    document.getElementById('authError').textContent = '';
     document.getElementById('authScreen').style.display = 'block';
-    document.getElementById('authError').textContent = `💥 Чит сработал! Аккаунт «${deletedNick}» удалён безвозвратно.`;
   }
 
   function saveProgress() {
@@ -659,7 +722,6 @@
     osc.stop(ctx.currentTime + 0.08);
   }
 
-  // Пасхалка: мелодия «Was wollen wir trinken» (Sieben Tage lang) при 20+ кликах в секунду
   function playWasWollenWirTrinken() {
     if (isGermanSongPlaying) return;
     const ctx = getAudioCtx();
@@ -671,51 +733,23 @@
       banner.textContent = '🍺 Пасхалка 20+ CPS: Was wollen wir trinken!';
     }
 
-    // Ноты припева (частоты в Гц и длительность в секундах)
     const melody = [
-      // Was wol-len wir trin-ken, sie-ben Ta-ge lang
-      { f: 329.63, d: 0.24 }, // E4
-      { f: 392.00, d: 0.24 }, // G4
-      { f: 440.00, d: 0.44 }, // A4
-      { f: 440.00, d: 0.24 }, // A4
-      { f: 493.88, d: 0.24 }, // B4
-      { f: 523.25, d: 0.48 }, // C5
-      { f: 493.88, d: 0.24 }, // B4
-      { f: 440.00, d: 0.24 }, // A4
-      { f: 392.00, d: 0.44 }, // G4
-      { f: 440.00, d: 0.52 }, // A4
-      { f: 0,      d: 0.18 }, // пауза
+      { f: 329.63, d: 0.24 }, { f: 392.00, d: 0.24 }, { f: 440.00, d: 0.44 },
+      { f: 440.00, d: 0.24 }, { f: 493.88, d: 0.24 }, { f: 523.25, d: 0.48 },
+      { f: 493.88, d: 0.24 }, { f: 440.00, d: 0.24 }, { f: 392.00, d: 0.44 },
+      { f: 440.00, d: 0.52 }, { f: 0,      d: 0.18 },
 
-      // Was wol-len wir trin-ken, so ein Durst!
-      { f: 329.63, d: 0.24 }, // E4
-      { f: 392.00, d: 0.24 }, // G4
-      { f: 440.00, d: 0.44 }, // A4
-      { f: 440.00, d: 0.24 }, // A4
-      { f: 493.88, d: 0.24 }, // B4
-      { f: 523.25, d: 0.48 }, // C5
-      { f: 493.88, d: 0.24 }, // B4
-      { f: 392.00, d: 0.24 }, // G4
-      { f: 329.63, d: 0.65 }, // E4
+      { f: 329.63, d: 0.24 }, { f: 392.00, d: 0.24 }, { f: 440.00, d: 0.44 },
+      { f: 440.00, d: 0.24 }, { f: 493.88, d: 0.24 }, { f: 523.25, d: 0.48 },
+      { f: 493.88, d: 0.24 }, { f: 392.00, d: 0.24 }, { f: 329.63, d: 0.65 },
       { f: 0,      d: 0.22 },
 
-      // Es wird ge-nug für al-le sein
-      { f: 523.25, d: 0.24 }, // C5
-      { f: 523.25, d: 0.24 }, // C5
-      { f: 523.25, d: 0.44 }, // C5
-      { f: 493.88, d: 0.24 }, // B4
-      { f: 440.00, d: 0.24 }, // A4
-      { f: 392.00, d: 0.48 }, // G4
-      { f: 440.00, d: 0.24 }, // A4
-      { f: 493.88, d: 0.55 }, // B4
-      { f: 0,      d: 0.18 },
+      { f: 523.25, d: 0.24 }, { f: 523.25, d: 0.24 }, { f: 523.25, d: 0.44 },
+      { f: 493.88, d: 0.24 }, { f: 440.00, d: 0.24 }, { f: 392.00, d: 0.48 },
+      { f: 440.00, d: 0.24 }, { f: 493.88, d: 0.55 }, { f: 0,      d: 0.18 },
 
-      // Wir trin-ken zu-sam-men, roll das Fass mal rein
-      { f: 493.88, d: 0.24 }, // B4
-      { f: 493.88, d: 0.24 }, // B4
-      { f: 493.88, d: 0.44 }, // B4
-      { f: 440.00, d: 0.24 }, // A4
-      { f: 392.00, d: 0.24 }, // G4
-      { f: 440.00, d: 0.65 }  // A4
+      { f: 493.88, d: 0.24 }, { f: 493.88, d: 0.24 }, { f: 493.88, d: 0.44 },
+      { f: 440.00, d: 0.24 }, { f: 392.00, d: 0.24 }, { f: 440.00, d: 0.65 }
     ];
 
     let currentTime = ctx.currentTime + 0.05;
@@ -886,7 +920,6 @@
     clickTimestamps.push(now);
     clickTimestamps = clickTimestamps.filter(t => now - t <= 1000);
 
-    // Если игрок нажимает 20+ кликов в секунду — запускаем пасхалку
     if (clickTimestamps.length >= 20) {
       playWasWollenWirTrinken();
     }
