@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> сын шлюхи
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> я твой рот ебал
   <title>Крутая игра не воруем ваши деньги</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
@@ -141,13 +141,32 @@
     .top-bar {
       grid-column: 1 / -1;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       background: rgba(255,255,255,0.07);
       padding: 10px 18px;
       border-radius: 16px;
     }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .user-badge { font-weight: 700; color: #ffe259; }
+    .cheat-btn {
+      background: linear-gradient(90deg, #a855f7, #ec4899);
+      border: none;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4);
+      transition: 0.15s;
+    }
+    .cheat-btn:hover { transform: scale(1.04); }
     .logout-btn {
       background: rgba(255, 107, 107, 0.2);
       border: 1px solid #ff6b6b;
@@ -182,6 +201,13 @@
     }
     .score { font-size: 2.2rem; font-weight: 800; color: #ffe259; }
     .sub-stats { font-size: 0.9rem; color: #ccc; margin-top: 4px; }
+    .easter-egg-banner {
+      color: #38f9d7;
+      font-size: 0.85rem;
+      font-weight: 800;
+      min-height: 20px;
+      margin-top: 6px;
+    }
 
     .pet-area {
       position: relative;
@@ -314,7 +340,9 @@
       border-radius: 12px;
       font-weight: 800;
       cursor: pointer;
-      min-width: 96px;
+      min-width: 105px;
+      max-width: 170px;
+      font-size: 0.85rem;
       transition: 0.15s;
     }
     .buy-btn:disabled {
@@ -381,7 +409,10 @@
 <div class="game-container" id="gameScreen">
   <div class="top-bar">
     <span class="user-badge">👤 Игрок: <span id="displayNick"></span></span>
-    <button class="logout-btn" onclick="logout()">Выйти из аккаунта</button>
+    <div class="top-actions">
+      <button class="cheat-btn" onclick="activateBetaTesterCheat()">🧪 Чит для бета-тестера</button>
+      <button class="logout-btn" onclick="logout()">Выйти из аккаунта</button>
+    </div>
   </div>
 
   <div class="left-panel">
@@ -390,6 +421,7 @@
       <div class="sub-stats">
         За клик: <b id="cpc">1</b> · В секунду: <b id="cps">0</b>
       </div>
+      <div class="easter-egg-banner" id="easterEggBanner"></div>
     </div>
 
     <div class="pet-area" id="petArea">
@@ -422,6 +454,9 @@
   let currentUser = null;
   let state = null;
   let pendingRegData = null;
+
+  let clickTimestamps = [];
+  let isGermanSongPlaying = false;
 
   const UPGRADE_LIMITS = [100, 50, 30, 25, 15];
 
@@ -552,6 +587,7 @@
     document.getElementById('starterScreen').style.display = 'none';
     document.getElementById('gameScreen').style.display = 'grid';
     document.getElementById('displayNick').textContent = nick;
+    document.getElementById('easterEggBanner').textContent = '';
     updateUI();
   }
 
@@ -567,6 +603,25 @@
     document.getElementById('authScreen').style.display = 'block';
   }
 
+  // Чит для бета-тестера: удаляет текущий аккаунт полностью
+  function activateBetaTesterCheat() {
+    if (!currentUser) return;
+    const deletedNick = currentUser;
+    const accounts = getAccounts();
+    delete accounts[deletedNick];
+    saveAccounts(accounts);
+
+    currentUser = null;
+    state = null;
+    localStorage.removeItem('fruitClickerLastUser');
+
+    document.getElementById('authNick').value = '';
+    document.getElementById('authPass').value = '';
+    document.getElementById('gameScreen').style.display = 'none';
+    document.getElementById('authScreen').style.display = 'block';
+    document.getElementById('authError').textContent = `💥 Чит сработал! Аккаунт «${deletedNick}» удалён безвозвратно.`;
+  }
+
   function saveProgress() {
     if (!currentUser || !state) return;
     const accounts = getAccounts();
@@ -577,24 +632,117 @@
   }
 
   let audioCtx = null;
-  function playPopSound() {
+  function getAudioCtx() {
     if (!audioCtx) {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (AudioContextClass) audioCtx = new AudioContextClass();
     }
-    if (!audioCtx) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function playPopSound() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(320 + Math.random() * 120, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.08);
-    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+    osc.frequency.setValueAtTime(320 + Math.random() * 120, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(ctx.destination);
     osc.start();
-    osc.stop(audioCtx.currentTime + 0.08);
+    osc.stop(ctx.currentTime + 0.08);
+  }
+
+  // Пасхалка: мелодия «Was wollen wir trinken» (Sieben Tage lang) при 20+ кликах в секунду
+  function playWasWollenWirTrinken() {
+    if (isGermanSongPlaying) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+
+    isGermanSongPlaying = true;
+    const banner = document.getElementById('easterEggBanner');
+    if (banner) {
+      banner.textContent = '🍺 Пасхалка 20+ CPS: Was wollen wir trinken!';
+    }
+
+    // Ноты припева (частоты в Гц и длительность в секундах)
+    const melody = [
+      // Was wol-len wir trin-ken, sie-ben Ta-ge lang
+      { f: 329.63, d: 0.24 }, // E4
+      { f: 392.00, d: 0.24 }, // G4
+      { f: 440.00, d: 0.44 }, // A4
+      { f: 440.00, d: 0.24 }, // A4
+      { f: 493.88, d: 0.24 }, // B4
+      { f: 523.25, d: 0.48 }, // C5
+      { f: 493.88, d: 0.24 }, // B4
+      { f: 440.00, d: 0.24 }, // A4
+      { f: 392.00, d: 0.44 }, // G4
+      { f: 440.00, d: 0.52 }, // A4
+      { f: 0,      d: 0.18 }, // пауза
+
+      // Was wol-len wir trin-ken, so ein Durst!
+      { f: 329.63, d: 0.24 }, // E4
+      { f: 392.00, d: 0.24 }, // G4
+      { f: 440.00, d: 0.44 }, // A4
+      { f: 440.00, d: 0.24 }, // A4
+      { f: 493.88, d: 0.24 }, // B4
+      { f: 523.25, d: 0.48 }, // C5
+      { f: 493.88, d: 0.24 }, // B4
+      { f: 392.00, d: 0.24 }, // G4
+      { f: 329.63, d: 0.65 }, // E4
+      { f: 0,      d: 0.22 },
+
+      // Es wird ge-nug für al-le sein
+      { f: 523.25, d: 0.24 }, // C5
+      { f: 523.25, d: 0.24 }, // C5
+      { f: 523.25, d: 0.44 }, // C5
+      { f: 493.88, d: 0.24 }, // B4
+      { f: 440.00, d: 0.24 }, // A4
+      { f: 392.00, d: 0.48 }, // G4
+      { f: 440.00, d: 0.24 }, // A4
+      { f: 493.88, d: 0.55 }, // B4
+      { f: 0,      d: 0.18 },
+
+      // Wir trin-ken zu-sam-men, roll das Fass mal rein
+      { f: 493.88, d: 0.24 }, // B4
+      { f: 493.88, d: 0.24 }, // B4
+      { f: 493.88, d: 0.44 }, // B4
+      { f: 440.00, d: 0.24 }, // A4
+      { f: 392.00, d: 0.24 }, // G4
+      { f: 440.00, d: 0.65 }  // A4
+    ];
+
+    let currentTime = ctx.currentTime + 0.05;
+    melody.forEach(note => {
+      if (note.f > 0) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(note.f, currentTime);
+
+        gain.gain.setValueAtTime(0.001, currentTime);
+        gain.gain.linearRampToValueAtTime(0.11, currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, currentTime + note.d * 0.92);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(currentTime);
+        osc.stop(currentTime + note.d);
+      }
+      currentTime += note.d;
+    });
+
+    const totalMs = (currentTime - ctx.currentTime) * 1000;
+    setTimeout(() => {
+      isGermanSongPlaying = false;
+      if (banner) banner.textContent = '';
+    }, totalMs);
   }
 
   function updateUI() {
@@ -666,7 +814,7 @@
           <p>${u.desc}</p>
         </div>
         <button class="buy-btn" ${(isMaxed || state.coins < u.cost) ? 'disabled' : ''} onclick="buyUpgrade(${u.id})">
-          ${isMaxed ? 'Макс. уровень' : u.cost + ' 🍊'}
+          ${isMaxed ? 'Ишак ты чё как много качаешь' : u.cost + ' 🍊'}
         </button>
       `;
       shopList.appendChild(card);
@@ -733,6 +881,15 @@
 
   document.getElementById('clickBtn').addEventListener('click', (e) => {
     if (!state) return;
+
+    const now = performance.now();
+    clickTimestamps.push(now);
+    clickTimestamps = clickTimestamps.filter(t => now - t <= 1000);
+
+    // Если игрок нажимает 20+ кликов в секунду — запускаем пасхалку
+    if (clickTimestamps.length >= 20) {
+      playWasWollenWirTrinken();
+    }
 
     state.coins += state.clickPower;
     playPopSound();
