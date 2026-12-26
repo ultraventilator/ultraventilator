@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" /> huihuiai
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Крутая игра не воруем ваши деньги</title>
   <style>
@@ -23,7 +23,7 @@
       border: 2px solid rgba(255, 255, 255, 0.2);
       border-radius: 26px;
       width: 100%;
-      max-width: 440px;
+      max-width: 520px;
       padding: 28px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.45);
@@ -90,7 +90,6 @@
       min-height: 20px;
     }
 
-    /* Полноэкранная мем-страница при нажатии чита */
     .meme-ban-screen {
       position: fixed;
       inset: 0;
@@ -138,15 +137,18 @@
 
     .starter-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
       margin-top: 18px;
+    }
+    @media (max-width: 520px) {
+      .starter-grid { grid-template-columns: 1fr; }
     }
     .starter-card {
       background: rgba(255,255,255,0.08);
       border: 2px solid rgba(255,255,255,0.18);
       border-radius: 18px;
-      padding: 16px 10px;
+      padding: 14px 8px;
       cursor: pointer;
       transition: 0.2s;
       display: flex;
@@ -160,13 +162,13 @@
       transform: translateY(-4px);
     }
     .starter-card img {
-      width: 100px;
-      height: 100px;
+      width: 92px;
+      height: 92px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid #ffe259;
     }
-    .starter-emoji { font-size: 4rem; display: none; }
+    .starter-emoji { font-size: 3.6rem; display: none; }
 
     .game-container {
       background: rgba(20, 20, 30, 0.88);
@@ -174,7 +176,7 @@
       border: 2px solid rgba(255, 255, 255, 0.2);
       border-radius: 28px;
       width: 100%;
-      max-width: 940px;
+      max-width: 960px;
       padding: 24px;
       display: none;
       grid-template-columns: 1fr 1.15fr;
@@ -318,17 +320,18 @@
     }
 
     .switcher {
-      display: flex;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-top: 14px;
       width: 100%;
     }
     .switch-btn {
-      flex: 1;
-      padding: 10px;
+      padding: 10px 6px;
       border: none;
       border-radius: 14px;
       font-weight: 700;
+      font-size: 0.84rem;
       cursor: pointer;
       background: rgba(255,255,255,0.12);
       color: #fff;
@@ -347,7 +350,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 520px;
+      max-height: 540px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -421,17 +424,16 @@
 </head>
 <body>
 
-<!-- ЭКРАН ПРИ НАЖАТИИ «ЧИТ ДЛЯ БЕТА-ТЕСТЕРА» -->
 <div class="meme-ban-screen" id="memeBanScreen">
   <img src="meme.png" alt="Мем" onerror="this.style.display='none'; document.getElementById('memeBanFallback').style.display='block';" />
   <div class="meme-ban-fallback" id="memeBanFallback"></div>
   <div class="meme-ban-text">
-Я найду тебя и разобью ебальник
+   Я найду тебя и разобью ебальник
 Готовь сраку
 Мы едем бить тебя публично.
-Через час"
+Через час
   </div>
-  <button class="meme-back-btn" onclick="closeMemeScreen()">Снести винду</button>
+  <button class="meme-back-btn" onclick="closeMemeScreen()">Создать новый аккаунт с нуля</button>
 </div>
 
 <div class="auth-box" id="authScreen">
@@ -449,8 +451,8 @@
 </div>
 
 <div class="auth-box" id="starterScreen" style="display: none;">
-  <h1>Выбери своего первого зверька!</h1>
-  <p style="color: #ccc; font-size: 0.92rem; margin-top: 6px;">Второго питомца можно будет купить позже в магазине.</p>
+  <h1>Выбери своего первого персонажа!</h1>
+  <p style="color: #ccc; font-size: 0.92rem; margin-top: 6px;">Остальных персонажей можно будет купить позже в магазине.</p>
   <div class="starter-grid">
     <div class="starter-card" onclick="chooseStarter('mango')">
       <img src="mango.png" alt="Манго-попугай" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
@@ -461,6 +463,11 @@
       <img src="watermaloncat.png" alt="Арбузный кот" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
       <div class="starter-emoji">🍉</div>
       <b>Арбузный кот</b>
+    </div>
+    <div class="starter-card" onclick="chooseStarter('donkey')">
+      <img src="donkey.png" alt="Ишак из люка" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <div class="starter-emoji">🫏</div>
+      <b>Ишак из люка</b>
     </div>
   </div>
 </div>
@@ -485,19 +492,20 @@
 
     <div class="pet-area" id="petArea">
       <button class="pet-btn" id="clickBtn">
-        <img id="petImg" src="mango.png" alt="Зверёк" onerror="this.style.display='none'; document.getElementById('fallbackEmoji').style.display='flex';" />
+        <img id="petImg" src="mango.png" alt="Персонаж" onerror="this.style.display='none'; document.getElementById('fallbackEmoji').style.display='flex';" />
         <span class="fallback-emoji" id="fallbackEmoji">🥭</span>
       </button>
     </div>
 
     <div class="switcher">
-      <button class="switch-btn" id="btnMango" onclick="equipPet('mango')">🥭 Попугай-манго</button>
-      <button class="switch-btn" id="btnWatermelon" onclick="equipPet('watermelon')">🍉 Арбузный кот</button>
+      <button class="switch-btn" id="btnMango" onclick="equipPet('mango')">🥭 Попугай</button>
+      <button class="switch-btn" id="btnWatermelon" onclick="equipPet('watermelon')">🍉 Кот</button>
+      <button class="switch-btn" id="btnDonkey" onclick="equipPet('donkey')">🫏 Ишак</button>
     </div>
   </div>
 
   <div class="right-panel">
-    <div class="shop-section-title">🛒 Улучшения и питомцы</div>
+    <div class="shop-section-title">🛒 Улучшения и персонажи</div>
     <div id="shopList"></div>
 
     <div class="shop-section-title">🎨 Скины на Попугая-манго</div>
@@ -505,6 +513,9 @@
 
     <div class="shop-section-title">🐱 Скины на Арбузного кота</div>
     <div id="catSkinsList"></div>
+
+    <div class="shop-section-title">🫏 Скины на Ишака из люка</div>
+    <div id="donkeySkinsList"></div>
   </div>
 </div>
 
@@ -519,6 +530,12 @@
 
   const UPGRADE_LIMITS = [100, 50, 30, 25, 15];
 
+  const PET_META = {
+    mango: { name: '🥭 Попугай-манго', short: '🥭 Попугай', src: 'mango.png', emoji: '🥭' },
+    watermelon: { name: '🍉 Арбузный кот', short: '🍉 Кот', src: 'watermaloncat.png', emoji: '🍉' },
+    donkey: { name: '🫏 Ишак из люка', short: '🫏 Ишак', src: 'donkey.png', emoji: '🫏' }
+  };
+
   const MANGO_SKINS = [
     { id: 'default', name: '🥭 Обычный манго', desc: 'Классический спелый окрас', cost: 0 },
     { id: 'gold', name: '🥇 Золотой манго', desc: 'Сияющий золотой попугай (без баффов)', cost: 1000 },
@@ -531,6 +548,13 @@
     { id: 'gold', name: '🥇 Золотой кот', desc: 'Драгоценный золотой окрас (без баффов)', cost: 1000 },
     { id: 'diamond', name: '💎 Алмазный кот', desc: 'Ледяной алмазный кот (без баффов)', cost: 5000 },
     { id: 'emerald', name: '💚 Изумрудный кот', desc: 'Яркий изумрудный арбузный кот (без баффов)', cost: 10000 }
+  ];
+
+  const DONKEY_SKINS = [
+    { id: 'default', name: '🫏 Обычный ишак', desc: 'Классический ишак из люка', cost: 0 },
+    { id: 'gold', name: '🥇 Золотой ишак', desc: 'Легендарный золотой ишак (без баффов)', cost: 1000 },
+    { id: 'diamond', name: '💎 Алмазный ишак', desc: 'Алмазный ишак из элитного люка (без баффов)', cost: 5000 },
+    { id: 'emerald', name: '💚 Изумрудный ишак', desc: 'Редкий изумрудный ишак (без баффов)', cost: 10000 }
   ];
 
   function getAccounts() {
@@ -596,16 +620,12 @@
         currentPet: pet,
         unlockedPets: {
           mango: pet === 'mango',
-          watermelon: pet === 'watermelon'
+          watermelon: pet === 'watermelon',
+          donkey: pet === 'donkey'
         },
-        mangoSkins: {
-          owned: ['default'],
-          equipped: 'default'
-        },
-        catSkins: {
-          owned: ['default'],
-          equipped: 'default'
-        },
+        mangoSkins: { owned: ['default'], equipped: 'default' },
+        catSkins: { owned: ['default'], equipped: 'default' },
+        donkeySkins: { owned: ['default'], equipped: 'default' },
         upgrades: [
           { id: 0, name: 'Сочный клюв', desc: '+1 к силе клика', cost: 15, type: 'click', power: 1, count: 0, maxLevel: 100 },
           { id: 1, name: 'Витаминный микс', desc: '+2 в секунду', cost: 50, type: 'auto', power: 2, count: 0, maxLevel: 50 },
@@ -628,11 +648,17 @@
     const accounts = getAccounts();
     state = accounts[nick].save;
 
+    if (typeof state.unlockedPets.donkey === 'undefined') {
+      state.unlockedPets.donkey = false;
+    }
     if (!state.mangoSkins) {
       state.mangoSkins = { owned: ['default'], equipped: 'default' };
     }
     if (!state.catSkins) {
       state.catSkins = { owned: ['default'], equipped: 'default' };
+    }
+    if (!state.donkeySkins) {
+      state.donkeySkins = { owned: ['default'], equipped: 'default' };
     }
     if (state.upgrades) {
       state.upgrades.forEach((u, idx) => {
@@ -662,7 +688,6 @@
     document.getElementById('authScreen').style.display = 'block';
   }
 
-  // Чит для бета-тестера: удаляет аккаунт и показывает мем-экран
   function activateBetaTesterCheat() {
     if (currentUser) {
       const accounts = getAccounts();
@@ -779,6 +804,38 @@
     }, totalMs);
   }
 
+  function renderSkinSection(containerId, petKey, skinsArray, skinState, lockedLabel) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+
+    skinsArray.forEach(skin => {
+      const isOwned = skinState.owned.includes(skin.id);
+      const isEquipped = skinState.equipped === skin.id;
+      const card = document.createElement('div');
+      card.className = 'upgrade-card skin-card';
+
+      let btnHtml = '';
+      if (!state.unlockedPets[petKey]) {
+        btnHtml = `<button class="buy-btn" disabled>${lockedLabel}</button>`;
+      } else if (isEquipped) {
+        btnHtml = `<button class="buy-btn equipped-btn" disabled>Надето</button>`;
+      } else if (isOwned) {
+        btnHtml = `<button class="buy-btn equip-btn" onclick="equipSkin('${petKey}', '${skin.id}')">Надеть</button>`;
+      } else {
+        btnHtml = `<button class="buy-btn" ${state.coins < skin.cost ? 'disabled' : ''} onclick="buySkin('${petKey}', '${skin.id}')">${skin.cost} 🍊</button>`;
+      }
+
+      card.innerHTML = `
+        <div class="upg-info">
+          <h3>${skin.name}</h3>
+          <p>${skin.desc}</p>
+        </div>
+        ${btnHtml}
+      `;
+      container.appendChild(card);
+    });
+  }
+
   function updateUI() {
     if (!state) return;
     document.getElementById('coins').textContent = Math.floor(state.coins);
@@ -787,21 +844,27 @@
 
     const btnMango = document.getElementById('btnMango');
     const btnCat = document.getElementById('btnWatermelon');
+    const btnDonkey = document.getElementById('btnDonkey');
 
     btnMango.classList.toggle('active', state.currentPet === 'mango');
     btnMango.classList.toggle('locked', !state.unlockedPets.mango);
-    btnMango.textContent = state.unlockedPets.mango ? '🥭 Попугай-манго' : '🔒 Попугай-манго';
+    btnMango.textContent = state.unlockedPets.mango ? '🥭 Попугай' : '🔒 Попугай';
 
     btnCat.classList.toggle('active', state.currentPet === 'watermelon');
     btnCat.classList.toggle('locked', !state.unlockedPets.watermelon);
-    btnCat.textContent = state.unlockedPets.watermelon ? '🍉 Арбузный кот' : '🔒 Арбузный кот';
+    btnCat.textContent = state.unlockedPets.watermelon ? '🍉 Кот' : '🔒 Кот';
+
+    btnDonkey.classList.toggle('active', state.currentPet === 'donkey');
+    btnDonkey.classList.toggle('locked', !state.unlockedPets.donkey);
+    btnDonkey.textContent = state.unlockedPets.donkey ? '🫏 Ишак' : '🔒 Ишак';
 
     const clickBtn = document.getElementById('clickBtn');
     clickBtn.classList.remove('skin-gold', 'skin-diamond', 'skin-emerald');
 
-    const activeSkin = state.currentPet === 'mango'
-      ? state.mangoSkins.equipped
-      : state.catSkins.equipped;
+    let activeSkin = 'default';
+    if (state.currentPet === 'mango') activeSkin = state.mangoSkins.equipped;
+    if (state.currentPet === 'watermelon') activeSkin = state.catSkins.equipped;
+    if (state.currentPet === 'donkey') activeSkin = state.donkeySkins.equipped;
 
     if (activeSkin !== 'default') {
       clickBtn.classList.add('skin-' + activeSkin);
@@ -809,33 +872,34 @@
 
     const petImg = document.getElementById('petImg');
     const fallback = document.getElementById('fallbackEmoji');
-    const targetSrc = state.currentPet === 'mango' ? 'mango.png' : 'watermaloncat.png';
-    if (!petImg.src.endsWith(targetSrc)) {
+    const meta = PET_META[state.currentPet] || PET_META.mango;
+
+    if (!petImg.src.endsWith(meta.src)) {
       petImg.style.display = 'block';
       fallback.style.display = 'none';
-      petImg.src = targetSrc;
-      fallback.textContent = state.currentPet === 'mango' ? '🥭' : '🍉';
+      petImg.src = meta.src;
+      fallback.textContent = meta.emoji;
     }
 
     const shopList = document.getElementById('shopList');
     shopList.innerHTML = '';
 
-    const lockedPet = !state.unlockedPets.mango ? 'mango' : (!state.unlockedPets.watermelon ? 'watermelon' : null);
-    if (lockedPet) {
-      const petName = lockedPet === 'mango' ? '🥭 Попугай-манго' : '🍉 Арбузный кот';
-      const petCard = document.createElement('div');
-      petCard.className = 'upgrade-card pet-shop';
-      petCard.innerHTML = `
-        <div class="upg-info">
-          <h3>Новый питомец: ${petName}</h3>
-          <p>Открывает второго зверька и даёт +3 к клику</p>
-        </div>
-        <button class="buy-btn" ${state.coins < 500 ? 'disabled' : ''} onclick="buyPet('${lockedPet}')">
-          500 🍊
-        </button>
-      `;
-      shopList.appendChild(petCard);
-    }
+    ['mango', 'watermelon', 'donkey'].forEach(petKey => {
+      if (!state.unlockedPets[petKey]) {
+        const petCard = document.createElement('div');
+        petCard.className = 'upgrade-card pet-shop';
+        petCard.innerHTML = `
+          <div class="upg-info">
+            <h3>Новый персонаж: ${PET_META[petKey].name}</h3>
+            <p>Открывает персонажа и даёт +3 к силе клика</p>
+          </div>
+          <button class="buy-btn" ${state.coins < 500 ? 'disabled' : ''} onclick="buyPet('${petKey}')">
+            500 🍊
+          </button>
+        `;
+        shopList.appendChild(petCard);
+      }
+    });
 
     state.upgrades.forEach((u, idx) => {
       const maxLvl = u.maxLevel || UPGRADE_LIMITS[idx] || 100;
@@ -854,63 +918,9 @@
       shopList.appendChild(card);
     });
 
-    const mangoSkinsList = document.getElementById('mangoSkinsList');
-    mangoSkinsList.innerHTML = '';
-    MANGO_SKINS.forEach(skin => {
-      const isOwned = state.mangoSkins.owned.includes(skin.id);
-      const isEquipped = state.mangoSkins.equipped === skin.id;
-      const card = document.createElement('div');
-      card.className = 'upgrade-card skin-card';
-
-      let btnHtml = '';
-      if (!state.unlockedPets.mango) {
-        btnHtml = `<button class="buy-btn" disabled>Нужен попугай</button>`;
-      } else if (isEquipped) {
-        btnHtml = `<button class="buy-btn equipped-btn" disabled>Надето</button>`;
-      } else if (isOwned) {
-        btnHtml = `<button class="buy-btn equip-btn" onclick="equipSkin('mango', '${skin.id}')">Надеть</button>`;
-      } else {
-        btnHtml = `<button class="buy-btn" ${state.coins < skin.cost ? 'disabled' : ''} onclick="buySkin('mango', '${skin.id}')">${skin.cost} 🍊</button>`;
-      }
-
-      card.innerHTML = `
-        <div class="upg-info">
-          <h3>${skin.name}</h3>
-          <p>${skin.desc}</p>
-        </div>
-        ${btnHtml}
-      `;
-      mangoSkinsList.appendChild(card);
-    });
-
-    const catSkinsList = document.getElementById('catSkinsList');
-    catSkinsList.innerHTML = '';
-    CAT_SKINS.forEach(skin => {
-      const isOwned = state.catSkins.owned.includes(skin.id);
-      const isEquipped = state.catSkins.equipped === skin.id;
-      const card = document.createElement('div');
-      card.className = 'upgrade-card skin-card';
-
-      let btnHtml = '';
-      if (!state.unlockedPets.watermelon) {
-        btnHtml = `<button class="buy-btn" disabled>Нужен кот</button>`;
-      } else if (isEquipped) {
-        btnHtml = `<button class="buy-btn equipped-btn" disabled>Надето</button>`;
-      } else if (isOwned) {
-        btnHtml = `<button class="buy-btn equip-btn" onclick="equipSkin('watermelon', '${skin.id}')">Надеть</button>`;
-      } else {
-        btnHtml = `<button class="buy-btn" ${state.coins < skin.cost ? 'disabled' : ''} onclick="buySkin('watermelon', '${skin.id}')">${skin.cost} 🍊</button>`;
-      }
-
-      card.innerHTML = `
-        <div class="upg-info">
-          <h3>${skin.name}</h3>
-          <p>${skin.desc}</p>
-        </div>
-        ${btnHtml}
-      `;
-      catSkinsList.appendChild(card);
-    });
+    renderSkinSection('mangoSkinsList', 'mango', MANGO_SKINS, state.mangoSkins, 'Нужен попугай');
+    renderSkinSection('catSkinsList', 'watermelon', CAT_SKINS, state.catSkins, 'Нужен кот');
+    renderSkinSection('donkeySkinsList', 'donkey', DONKEY_SKINS, state.donkeySkins, 'Нужен ишак');
   }
 
   document.getElementById('clickBtn').addEventListener('click', (e) => {
@@ -960,12 +970,17 @@
     saveProgress();
   }
 
+  function getSkinArrays(petType) {
+    if (petType === 'mango') return { list: MANGO_SKINS, state: state.mangoSkins };
+    if (petType === 'watermelon') return { list: CAT_SKINS, state: state.catSkins };
+    return { list: DONKEY_SKINS, state: state.donkeySkins };
+  }
+
   function buySkin(petType, skinId) {
     if (!state || !state.unlockedPets[petType]) return;
-    const skinsList = petType === 'mango' ? MANGO_SKINS : CAT_SKINS;
-    const skinState = petType === 'mango' ? state.mangoSkins : state.catSkins;
+    const { list, state: skinState } = getSkinArrays(petType);
 
-    const skin = skinsList.find(s => s.id === skinId);
+    const skin = list.find(s => s.id === skinId);
     if (!skin || skinState.owned.includes(skinId) || state.coins < skin.cost) return;
 
     state.coins -= skin.cost;
@@ -978,7 +993,7 @@
 
   function equipSkin(petType, skinId) {
     if (!state) return;
-    const skinState = petType === 'mango' ? state.mangoSkins : state.catSkins;
+    const { state: skinState } = getSkinArrays(petType);
     if (!skinState.owned.includes(skinId)) return;
 
     skinState.equipped = skinId;
