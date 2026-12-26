@@ -182,13 +182,6 @@
     }
     .score { font-size: 2.2rem; font-weight: 800; color: #ffe259; }
     .sub-stats { font-size: 0.9rem; color: #ccc; margin-top: 4px; }
-    .anticheat-warn {
-      color: #ff6b6b;
-      font-size: 0.85rem;
-      font-weight: 700;
-      min-height: 20px;
-      margin-top: 4px;
-    }
 
     .pet-area {
       position: relative;
@@ -211,15 +204,9 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 12px 30px rgba(255, 167, 81, 0.45);
-      transition: transform 0.08s ease, box-shadow 0.25s ease, border-color 0.25s ease, opacity 0.2s ease;
+      transition: transform 0.08s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
     .pet-btn:active { transform: scale(0.91); }
-    .pet-btn.frozen {
-      opacity: 0.45;
-      filter: grayscale(1);
-      cursor: not-allowed;
-      border-color: #ff4d4d;
-    }
     .pet-btn img, .fallback-emoji {
       width: 100%;
       height: 100%;
@@ -403,7 +390,6 @@
       <div class="sub-stats">
         За клик: <b id="cpc">1</b> · В секунду: <b id="cps">0</b>
       </div>
-      <div class="anticheat-warn" id="antiCheatMsg"></div>
     </div>
 
     <div class="pet-area" id="petArea">
@@ -437,13 +423,6 @@
   let state = null;
   let pendingRegData = null;
 
-  let clickHistory = [];
-  let intervalHistory = [];
-  let lastClickTime = 0;
-  let freezeUntil = 0;
-  let antiCheatTimeout = null;
-  const MAX_CLICKS_PER_SEC = 10;
-
   const UPGRADE_LIMITS = [100, 50, 30, 25, 15];
 
   const MANGO_SKINS = [
@@ -459,23 +438,6 @@
     { id: 'diamond', name: '💎 Алмазный кот', desc: 'Ледяной алмазный кот (без баффов)', cost: 5000 },
     { id: 'emerald', name: '💚 Изумрудный кот', desc: 'Яркий изумрудный арбузный кот (без баффов)', cost: 10000 }
   ];
-
-  function triggerAntiCheat(text, freezeMs = 3000) {
-    const el = document.getElementById('antiCheatMsg');
-    const btn = document.getElementById('clickBtn');
-    if (el) el.textContent = text;
-    if (freezeMs > 0) {
-      freezeUntil = performance.now() + freezeMs;
-      if (btn) btn.classList.add('frozen');
-    }
-    clearTimeout(antiCheatTimeout);
-    antiCheatTimeout = setTimeout(() => {
-      if (el) el.textContent = '';
-      if (btn && performance.now() >= freezeUntil) {
-        btn.classList.remove('frozen');
-      }
-    }, Math.max(freezeMs, 1500));
-  }
 
   function getAccounts() {
     return JSON.parse(localStorage.getItem('fruitClickerAccounts')) || {};
@@ -769,59 +731,8 @@
     });
   }
 
-  const clickBtnEl = document.getElementById('clickBtn');
-
-  clickBtnEl.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-    }
-  });
-
-  clickBtnEl.addEventListener('click', (e) => {
+  document.getElementById('clickBtn').addEventListener('click', (e) => {
     if (!state) return;
-
-    const now = performance.now();
-
-    if (now < freezeUntil) {
-      const secLeft = Math.ceil((freezeUntil - now) / 1000);
-      triggerAntiCheat(`❄️ Бан кликов за автокликер (${secLeft} сек.)`, 0);
-      return;
-    }
-
-    if (!e.isTrusted || e.detail === 0) {
-      triggerAntiCheat('🚫 Античит: клик заблокирован!', 3000);
-      return;
-    }
-
-    if (lastClickTime > 0) {
-      const diff = now - lastClickTime;
-      if (diff < 45) {
-        triggerAntiCheat('🚫 Античит: обнаружен автокликер (блок 3 сек.)!', 3000);
-        lastClickTime = now;
-        return;
-      }
-
-      intervalHistory.push(diff);
-      if (intervalHistory.length > 4) intervalHistory.shift();
-      if (intervalHistory.length === 4) {
-        const avg = intervalHistory.reduce((a, b) => a + b, 0) / 4;
-        const isRobot = intervalHistory.every(val => Math.abs(val - avg) < 4);
-        if (isRobot && avg < 250) {
-          intervalHistory = [];
-          triggerAntiCheat('🤖 Античит: обнаружен таймер автокликера (блок 3 сек.)!', 3000);
-          lastClickTime = now;
-          return;
-        }
-      }
-    }
-    lastClickTime = now;
-
-    clickHistory = clickHistory.filter(t => now - t < 1000);
-    if (clickHistory.length >= MAX_CLICKS_PER_SEC) {
-      triggerAntiCheat('🚫 Античит: превышен лимит 10 кликов/сек (блок 3 сек.)!', 3000);
-      return;
-    }
-    clickHistory.push(now);
 
     state.coins += state.clickPower;
     playPopSound();
