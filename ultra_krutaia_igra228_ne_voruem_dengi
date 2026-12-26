@@ -353,7 +353,7 @@
 
 <!-- 1. ЭКРАН ВХОДА И РЕГИСТРАЦИИ -->
 <div class="auth-box" id="authScreen">
-  <h1>🥭 Фруктовый Кликер 🍉</h1>
+  <h1>🥭 крутая игра не воруем ваши деньги 🍉</h1>
   <div class="auth-tabs">
     <button class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">Вход</button>
     <button class="auth-tab" id="tabRegister" onclick="switchAuthMode('register')">Регистрация</button>
@@ -377,7 +377,7 @@
       <b>Попугай-манго</b>
     </div>
     <div class="starter-card" onclick="chooseStarter('watermelon')">
-      <img src="watermelon.png" alt="Арбузный кот" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <img src="watermeloncat.png" alt="Арбузный кот" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
       <div class="starter-emoji">🍉</div>
       <b>Арбузный кот</b>
     </div>
