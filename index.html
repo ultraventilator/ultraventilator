@@ -182,6 +182,13 @@
     }
     .score { font-size: 2.2rem; font-weight: 800; color: #ffe259; }
     .sub-stats { font-size: 0.9rem; color: #ccc; margin-top: 4px; }
+    .anticheat-warn {
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-height: 20px;
+      margin-top: 4px;
+    }
 
     .pet-area {
       position: relative;
@@ -283,7 +290,7 @@
       font-size: 1.15rem;
       font-weight: 800;
       color: #ffe259;
-      margin-top: 6px;
+      margin-top: 10px;
       margin-bottom: 2px;
     }
     .upgrade-card {
@@ -371,7 +378,7 @@
       <b>Попугай-манго</b>
     </div>
     <div class="starter-card" onclick="chooseStarter('watermelon')">
-      <img src="watermeloncat.png" alt="Арбузный кот" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <img src="watermaloncat.png" alt="Арбузный кот" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
       <div class="starter-emoji">🍉</div>
       <b>Арбузный кот</b>
     </div>
@@ -390,6 +397,7 @@
       <div class="sub-stats">
         За клик: <b id="cpc">1</b> · В секунду: <b id="cps">0</b>
       </div>
+      <div class="anticheat-warn" id="antiCheatMsg"></div>
     </div>
 
     <div class="pet-area" id="petArea">
@@ -410,7 +418,10 @@
     <div id="shopList"></div>
 
     <div class="shop-section-title">🎨 Скины на Попугая-манго</div>
-    <div id="skinsList"></div>
+    <div id="mangoSkinsList"></div>
+
+    <div class="shop-section-title">🐱 Скины на Арбузного кота</div>
+    <div id="catSkinsList"></div>
   </div>
 </div>
 
@@ -420,12 +431,33 @@
   let state = null;
   let pendingRegData = null;
 
+  let clickHistory = [];
+  let antiCheatTimeout = null;
+  const MAX_CLICKS_PER_SEC = 16;
+
   const MANGO_SKINS = [
     { id: 'default', name: '🥭 Обычный манго', desc: 'Классический спелый окрас', cost: 0 },
     { id: 'gold', name: '🥇 Золотой манго', desc: 'Сияющий золотой попугай (без баффов)', cost: 1000 },
     { id: 'diamond', name: '💎 Алмазный манго', desc: 'Хрустальный алмазный окрас (без баффов)', cost: 5000 },
     { id: 'emerald', name: '💚 Изумрудный манго', desc: 'Редкий изумрудный попугай (без баффов)', cost: 10000 }
   ];
+
+  const CAT_SKINS = [
+    { id: 'default', name: '🍉 Обычный кот', desc: 'Классический полосатый арбузик', cost: 0 },
+    { id: 'gold', name: '🥇 Золотой кот', desc: 'Драгоценный золотой окрас (без баффов)', cost: 1000 },
+    { id: 'diamond', name: '💎 Алмазный кот', desc: 'Ледяной алмазный кот (без баффов)', cost: 5000 },
+    { id: 'emerald', name: '💚 Изумрудный кот', desc: 'Яркий изумрудный арбузный кот (без баффов)', cost: 10000 }
+  ];
+
+  function showAntiCheatWarning(text) {
+    const el = document.getElementById('antiCheatMsg');
+    if (!el) return;
+    el.textContent = text;
+    clearTimeout(antiCheatTimeout);
+    antiCheatTimeout = setTimeout(() => {
+      el.textContent = '';
+    }, 1500);
+  }
 
   function getAccounts() {
     return JSON.parse(localStorage.getItem('fruitClickerAccounts')) || {};
@@ -496,6 +528,10 @@
           owned: ['default'],
           equipped: 'default'
         },
+        catSkins: {
+          owned: ['default'],
+          equipped: 'default'
+        },
         upgrades: [
           { id: 0, name: 'Сочный клюв', desc: '+1 к силе клика', cost: 15, type: 'click', power: 1, count: 0 },
           { id: 1, name: 'Витаминный микс', desc: '+2 в секунду', cost: 50, type: 'auto', power: 2, count: 0 },
@@ -520,6 +556,9 @@
 
     if (!state.mangoSkins) {
       state.mangoSkins = { owned: ['default'], equipped: 'default' };
+    }
+    if (!state.catSkins) {
+      state.catSkins = { owned: ['default'], equipped: 'default' };
     }
 
     document.getElementById('authScreen').style.display = 'none';
@@ -590,13 +629,18 @@
 
     const clickBtn = document.getElementById('clickBtn');
     clickBtn.classList.remove('skin-gold', 'skin-diamond', 'skin-emerald');
-    if (state.currentPet === 'mango' && state.mangoSkins.equipped !== 'default') {
-      clickBtn.classList.add('skin-' + state.mangoSkins.equipped);
+
+    const activeSkin = state.currentPet === 'mango'
+      ? state.mangoSkins.equipped
+      : state.catSkins.equipped;
+
+    if (activeSkin !== 'default') {
+      clickBtn.classList.add('skin-' + activeSkin);
     }
 
     const petImg = document.getElementById('petImg');
     const fallback = document.getElementById('fallbackEmoji');
-    const targetSrc = state.currentPet === 'mango' ? 'mango.png' : 'watermeloncat.png';
+    const targetSrc = state.currentPet === 'mango' ? 'mango.png' : 'watermaloncat.png';
     if (!petImg.src.endsWith(targetSrc)) {
       petImg.style.display = 'block';
       fallback.style.display = 'none';
@@ -639,9 +683,8 @@
       shopList.appendChild(card);
     });
 
-    const skinsList = document.getElementById('skinsList');
-    skinsList.innerHTML = '';
-
+    const mangoSkinsList = document.getElementById('mangoSkinsList');
+    mangoSkinsList.innerHTML = '';
     MANGO_SKINS.forEach(skin => {
       const isOwned = state.mangoSkins.owned.includes(skin.id);
       const isEquipped = state.mangoSkins.equipped === skin.id;
@@ -654,9 +697,9 @@
       } else if (isEquipped) {
         btnHtml = `<button class="buy-btn equipped-btn" disabled>Надето</button>`;
       } else if (isOwned) {
-        btnHtml = `<button class="buy-btn equip-btn" onclick="equipMangoSkin('${skin.id}')">Надеть</button>`;
+        btnHtml = `<button class="buy-btn equip-btn" onclick="equipSkin('mango', '${skin.id}')">Надеть</button>`;
       } else {
-        btnHtml = `<button class="buy-btn" ${state.coins < skin.cost ? 'disabled' : ''} onclick="buyMangoSkin('${skin.id}')">${skin.cost} 🍊</button>`;
+        btnHtml = `<button class="buy-btn" ${state.coins < skin.cost ? 'disabled' : ''} onclick="buySkin('mango', '${skin.id}')">${skin.cost} 🍊</button>`;
       }
 
       card.innerHTML = `
@@ -666,12 +709,63 @@
         </div>
         ${btnHtml}
       `;
-      skinsList.appendChild(card);
+      mangoSkinsList.appendChild(card);
+    });
+
+    const catSkinsList = document.getElementById('catSkinsList');
+    catSkinsList.innerHTML = '';
+    CAT_SKINS.forEach(skin => {
+      const isOwned = state.catSkins.owned.includes(skin.id);
+      const isEquipped = state.catSkins.equipped === skin.id;
+      const card = document.createElement('div');
+      card.className = 'upgrade-card skin-card';
+
+      let btnHtml = '';
+      if (!state.unlockedPets.watermelon) {
+        btnHtml = `<button class="buy-btn" disabled>Нужен кот</button>`;
+      } else if (isEquipped) {
+        btnHtml = `<button class="buy-btn equipped-btn" disabled>Надето</button>`;
+      } else if (isOwned) {
+        btnHtml = `<button class="buy-btn equip-btn" onclick="equipSkin('watermelon', '${skin.id}')">Надеть</button>`;
+      } else {
+        btnHtml = `<button class="buy-btn" ${state.coins < skin.cost ? 'disabled' : ''} onclick="buySkin('watermelon', '${skin.id}')">${skin.cost} 🍊</button>`;
+      }
+
+      card.innerHTML = `
+        <div class="upg-info">
+          <h3>${skin.name}</h3>
+          <p>${skin.desc}</p>
+        </div>
+        ${btnHtml}
+      `;
+      catSkinsList.appendChild(card);
     });
   }
 
-  document.getElementById('clickBtn').addEventListener('click', (e) => {
+  const clickBtnEl = document.getElementById('clickBtn');
+
+  clickBtnEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+    }
+  });
+
+  clickBtnEl.addEventListener('click', (e) => {
     if (!state) return;
+
+    if (!e.isTrusted || e.detail === 0) {
+      showAntiCheatWarning('🚫 Античит: клик заблокирован!');
+      return;
+    }
+
+    const now = performance.now();
+    clickHistory = clickHistory.filter(t => now - t < 1000);
+    if (clickHistory.length >= MAX_CLICKS_PER_SEC) {
+      showAntiCheatWarning('🚫 Античит: слишком быстро (автокликер)!');
+      return;
+    }
+    clickHistory.push(now);
+
     state.coins += state.clickPower;
     playPopSound();
     spawnFloatingText(e.clientX, e.clientY, `+${state.clickPower}`);
@@ -708,23 +802,29 @@
     saveProgress();
   }
 
-  function buyMangoSkin(skinId) {
-    if (!state || !state.unlockedPets.mango) return;
-    const skin = MANGO_SKINS.find(s => s.id === skinId);
-    if (!skin || state.mangoSkins.owned.includes(skinId) || state.coins < skin.cost) return;
+  function buySkin(petType, skinId) {
+    if (!state || !state.unlockedPets[petType]) return;
+    const skinsList = petType === 'mango' ? MANGO_SKINS : CAT_SKINS;
+    const skinState = petType === 'mango' ? state.mangoSkins : state.catSkins;
+
+    const skin = skinsList.find(s => s.id === skinId);
+    if (!skin || skinState.owned.includes(skinId) || state.coins < skin.cost) return;
 
     state.coins -= skin.cost;
-    state.mangoSkins.owned.push(skinId);
-    state.mangoSkins.equipped = skinId;
-    state.currentPet = 'mango';
+    skinState.owned.push(skinId);
+    skinState.equipped = skinId;
+    state.currentPet = petType;
     updateUI();
     saveProgress();
   }
 
-  function equipMangoSkin(skinId) {
-    if (!state || !state.mangoSkins.owned.includes(skinId)) return;
-    state.mangoSkins.equipped = skinId;
-    state.currentPet = 'mango';
+  function equipSkin(petType, skinId) {
+    if (!state) return;
+    const skinState = petType === 'mango' ? state.mangoSkins : state.catSkins;
+    if (!skinState.owned.includes(skinId)) return;
+
+    skinState.equipped = skinId;
+    state.currentPet = petType;
     updateUI();
     saveProgress();
   }
