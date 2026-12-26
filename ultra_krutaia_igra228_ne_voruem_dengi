@@ -743,7 +743,7 @@
     u.count++;
     if (u.type === 'click') state.clickPower += u.power;
     if (u.type === 'auto') state.autoPower += u.power;
-    u.cost = Math.round(u.cost * 1.45);
+        u.cost = Math.round(u.cost * 1.45);
     updateUI();
     saveProgress();
   }
@@ -755,9 +755,11 @@
     }
   }, 100);
 
-  setInterval(saveProgress, 4000);
+  setInterval(() => {
+    saveProgress();
+  }, 5000);
 
-  window.addEventListener('load', () => {
+  window.addEventListener('DOMContentLoaded', () => {
     const lastUser = localStorage.getItem('fruitClickerLastUser');
     const accounts = getAccounts();
     if (lastUser && accounts[lastUser]) {
